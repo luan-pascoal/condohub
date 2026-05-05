@@ -42,7 +42,7 @@ public class Boleto {
         this.unidade = unidade;
     }
 
-    // Método inteligente para dar baixa no sistema
+    // Dar baixa no sistema
     public void registrarPagamento() {
         if (this.status == StatusBoleto.PAGO) {
             throw new IllegalStateException("Este boleto já consta como PAGO!");

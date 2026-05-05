@@ -29,7 +29,6 @@ public class Unidade {
     @OneToMany(mappedBy = "unidade", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Veiculo> veiculos = new ArrayList<>();
 
-    // A NOVA LISTA DE PETS
     @OneToMany(mappedBy = "unidade", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Pet> pets = new ArrayList<>();
 
@@ -47,7 +46,6 @@ public class Unidade {
         this.veiculos.add(novoVeiculo);
     }
 
-    // MÉTODO PARA REGISTRAR O PET
     public void registrarPet(String nome, String especie, String raca) {
         Pet novoPet = new Pet(nome, especie, raca, this);
         this.pets.add(novoPet);

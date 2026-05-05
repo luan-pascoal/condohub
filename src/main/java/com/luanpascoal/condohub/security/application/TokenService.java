@@ -15,37 +15,56 @@ import java.time.ZoneOffset;
 @Service
 public class TokenService {
 
-    // A senha mestra que assina os crachás. NUNCA vaze isso em produção!
     @Value("${api.security.token.secret:condohub-segredo-123}")
     private String secret;
 
-    public String gerarToken(Usuario usuario) {
+    // Gera o token de acesso normal (Dura 2 horas)
+    public String gerarAccessToken(Usuario usuario) {
+        return criarTokenInterno(usuario, 2, "access");
+    }
+
+    // Gera o token de renovação (Dura 7 dias)
+    public String gerarRefreshToken(Usuario usuario) {
+        return criarTokenInterno(usuario, 168, "refresh"); // 7 dias = 168 horas
+    }
+
+    // Valida o Access Token na portaria do sistema
+    public String validarAccessToken(String token) {
+        return validarTokenInterno(token, "access");
+    }
+
+    // Valida o Refresh Token na rota de renovação
+    public String validarRefreshToken(String token) {
+        return validarTokenInterno(token, "refresh");
+    }
+
+    // --- MÉTODOS PRIVADOS (A engrenagem do sistema) ---
+
+    private String criarTokenInterno(Usuario usuario, int horas, String tipo) {
         try {
             Algorithm algorithm = Algorithm.HMAC256(secret);
             return JWT.create()
                     .withIssuer("condo-hub-api")
-                    .withSubject(usuario.getUsername()) // Guardamos o e-mail no crachá
-                    .withExpiresAt(gerarDataExpiracao()) // Crachá vale por 2 horas
+                    .withSubject(usuario.getUsername())
+                    .withClaim("tipo", tipo) // CARIMBO DE SEGURANÇA!
+                    .withExpiresAt(LocalDateTime.now().plusHours(horas).toInstant(ZoneOffset.of("-03:00")))
                     .sign(algorithm);
         } catch (JWTCreationException exception) {
             throw new RuntimeException("Erro ao gerar o token JWT", exception);
         }
     }
 
-    public String validarToken(String token) {
+    private String validarTokenInterno(String token, String tipoEsperado) {
         try {
             Algorithm algorithm = Algorithm.HMAC256(secret);
-            return JWT.require(algorithm)
+            var jwt = JWT.require(algorithm)
                     .withIssuer("condo-hub-api")
+                    .withClaim("tipo", tipoEsperado) // Só aceita se o carimbo for o certo!
                     .build()
-                    .verify(token)
-                    .getSubject(); // Devolve o e-mail se o crachá for válido
+                    .verify(token);
+            return jwt.getSubject();
         } catch (JWTVerificationException exception) {
-            return ""; // Se o token for falso ou vencido, devolve vazio
+            return "";
         }
-    }
-
-    private Instant gerarDataExpiracao() {
-        return LocalDateTime.now().plusHours(2).toInstant(ZoneOffset.of("-03:00"));
     }
 }

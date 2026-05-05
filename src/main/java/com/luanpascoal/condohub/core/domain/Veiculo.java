@@ -19,7 +19,7 @@ public class Veiculo {
     private String modelo;
     private String cor;
 
-    // A SUA IDEIA AQUI: O veículo pertence ao Apartamento!
+    // O veículo pertence ao Apartamento
     @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "unidade_id")

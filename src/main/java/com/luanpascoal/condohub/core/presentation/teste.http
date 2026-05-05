@@ -109,8 +109,29 @@ PUT http://localhost:8080/api/boletos/COLE_O_ID_DO_BOLETO_AQUI/pagar
 
 
 
-### Registrar Usuário
+### Registrar Síndico
 POST http://localhost:8080/api/auth/registrar
+Content-Type: application/json
+
+{
+  "login": "sindico@condohub.com",
+  "senha": "senha-super-segura",
+  "perfil": "SINDICO"
+}
+
+### Registrar Morador
+POST http://localhost:8080/api/auth/registrar
+Content-Type: application/json
+
+{
+  "login": "morador.apto101@condohub.com",
+  "senha": "senha-fraca-do-morador",
+  "perfil": "MORADOR"
+}
+
+
+### Fazer Login Sindico
+POST http://localhost:8080/api/auth/login
 Content-Type: application/json
 
 {
@@ -119,12 +140,31 @@ Content-Type: application/json
 }
 
 
-
-### Fazer Login
+### Fazer Login Morador
 POST http://localhost:8080/api/auth/login
 Content-Type: application/json
 
 {
-  "login": "sindico@condohub.com",
-  "senha": "senha-super-segura"
+  "login": "morador.apto101@condohub.com",
+  "senha": "senha-fraca-do-morador"
+}
+
+
+
+### Criar Área Comum com Segurança
+POST http://localhost:8080/api/areas-comuns
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJjb25kby1odWItYXBpIiwic3ViIjoic2luZGljb0Bjb25kb2h1Yi5jb20iLCJleHAiOjE3NzgwMTUyNDl9.x7zsrEP36wdeUN3uR29ifPYeKmk8lEsXjOajThCXz4E
+
+{
+  "nome": "Piscina Adulto",
+  "capacidadeMaxima": 30
+}
+
+### Usar o Refresh Token
+POST http://localhost:8080/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJjb25kby1odWItYXBpIiwic3ViIjoibW9yYWRvci5hcHRvMTAxQGNvbmRvaHViLmNvbSIsInRpcG8iOiJyZWZyZXNoIiwiZXhwIjoxNzc4NjE2MTgyfQ.P5G6SgJPZoj18tLUmjSPCAhZtj-Y4JImQ8z1KI4niyk"
 }

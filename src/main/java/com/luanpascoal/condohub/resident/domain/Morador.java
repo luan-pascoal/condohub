@@ -18,7 +18,7 @@ public class Morador {
     private String cpf;
     private String email;
 
-    // A MÁGICA DA CONEXÃO: "Muitos" moradores vivem em "Uma" unidade
+    // "Muitos" moradores vivem em "Uma" unidade
     @ManyToOne
     @JoinColumn(name = "unidade_id")
     private Unidade unidade;

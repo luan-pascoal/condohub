@@ -1,6 +1,8 @@
 package com.luanpascoal.condohub.security.domain;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.springframework.security.core.GrantedAuthority;
@@ -13,27 +15,29 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "usuarios")
-public class Usuario implements UserDetails { // A INTERFACE MÁGICA AQUI
+public class Usuario implements UserDetails {
 
     @Id
     private UUID id;
     private String login;
     private String senha;
 
+    // O cargo do usuário
+    @Enumerated(EnumType.STRING)
+    private PerfilAcesso perfil;
+
     public Usuario() {}
 
-    public Usuario(String login, String senha) {
+    public Usuario(String login, String senha, PerfilAcesso perfil) {
         this.id = UUID.randomUUID();
         this.login = login;
         this.senha = senha;
+        this.perfil = perfil;
     }
-
-    // MÉTODOS OBRIGATÓRIOS DA INTERFACE (O Spring vai usar isso para te validar)
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Por enquanto, todo usuário terá o papel de "USER"
-        return List.of(new SimpleGrantedAuthority("ROLE_USER"));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + this.perfil.name()));
     }
 
     @Override
@@ -55,4 +59,5 @@ public class Usuario implements UserDetails { // A INTERFACE MÁGICA AQUI
     public boolean isEnabled() { return true; }
 
     public UUID getId() { return id; }
+    public PerfilAcesso getPerfil() { return perfil; }
 }

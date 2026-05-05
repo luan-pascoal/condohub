@@ -29,31 +29,54 @@ public class AuthController {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // ROTA 1: CRIAR UM USUÁRIO NOVO (Criptografando a senha)
+    // ROTA 1: CRIAR UM USUÁRIO NOVO (Agora com cargos!)
     @PostMapping("/registrar")
-    public ResponseEntity<String> registrar(@RequestBody @Valid AuthRequest request) {
+    public ResponseEntity<String> registrar(@RequestBody @Valid RegistroRequest request) {
         if (this.repository.findByLogin(request.login()) != null) {
             return ResponseEntity.badRequest().body("Erro: Esse login já existe!");
         }
 
         // Tritura a senha antes de salvar!
         String senhaCriptografada = passwordEncoder.encode(request.senha());
-        Usuario novoUsuario = new Usuario(request.login(), senhaCriptografada);
+
+        // Agora o Usuário nasce com o perfil que enviamos no JSON
+        Usuario novoUsuario = new Usuario(request.login(), senhaCriptografada, request.perfil());
 
         this.repository.save(novoUsuario);
-        return ResponseEntity.ok("Usuário registrado com sucesso!");
+        return ResponseEntity.ok("Usuário registrado com sucesso com o perfil: " + request.perfil());
     }
 
-    // ROTA 2: FAZER LOGIN E PEGAR O CRACHÁ (Token JWT)
+    // ROTA 2: FAZER LOGIN E PEGAR OS CRACHÁS
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody @Valid AuthRequest request) {
-        // O Spring Security faz a mágica de comparar a senha digitada com a criptografada no banco
         var usernamePassword = new UsernamePasswordAuthenticationToken(request.login(), request.senha());
         var auth = this.authenticationManager.authenticate(usernamePassword);
 
-        // Se a senha estiver certa, ele gera o Token JWT
-        var token = tokenService.gerarToken((Usuario) auth.getPrincipal());
+        Usuario usuarioLogado = (Usuario) auth.getPrincipal();
 
-        return ResponseEntity.ok(new AuthResponse(token)); // Devolve o token para a tela!
+        var accessToken = tokenService.gerarAccessToken(usuarioLogado);
+        var refreshToken = tokenService.gerarRefreshToken(usuarioLogado);
+
+        return ResponseEntity.ok(new AuthResponse(accessToken, refreshToken));
+    }
+
+    // ROTA 3: RENOVAR A SESSÃO SEM PEDIR SENHA
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refreshToken(@RequestBody @Valid RefreshRequest request) {
+        // 1. Valida se o refresh token é verdadeiro e não expirou (nos últimos 7 dias)
+        String login = tokenService.validarRefreshToken(request.refreshToken());
+
+        if (login == null || login.isEmpty()) {
+            return ResponseEntity.status(403).build(); // Se for falso ou velho, expulsa o usuário!
+        }
+
+        // 2. Acha o usuário no banco
+        Usuario usuario = (Usuario) repository.findByLogin(login);
+
+        // 3. Imprime crachás novos
+        var novoAccessToken = tokenService.gerarAccessToken(usuario);
+        var novoRefreshToken = tokenService.gerarRefreshToken(usuario);
+
+        return ResponseEntity.ok(new AuthResponse(novoAccessToken, novoRefreshToken));
     }
 }

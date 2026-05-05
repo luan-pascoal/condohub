@@ -13,13 +13,11 @@ public class Visitante {
     @Id
     private UUID id;
     private String nome;
-    private String cpf; // Fundamental para controle de segurança na portaria!
+    private String cpf;
 
-    // Construtor vazio obrigatório do JPA
     public Visitante() {
     }
 
-    // Construtor para usarmos no código
     public Visitante(String nome, String cpf) {
         this.id = UUID.randomUUID();
         this.nome = nome;

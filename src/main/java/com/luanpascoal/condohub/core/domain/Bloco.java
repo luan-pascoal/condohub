@@ -26,7 +26,7 @@ public class Bloco {
     @JoinColumn(name = "condominio_id")
     private Condominio condominio;
 
-    // 1. A MÁGICA AQUI: "Um" Bloco tem "Muitas" Unidades (com efeito cascata ativado)
+    // "Um" Bloco tem "Muitas" Unidades (com efeito cascata ativado)
     @OneToMany(mappedBy = "bloco", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Unidade> unidades = new ArrayList<>();
 
@@ -39,7 +39,7 @@ public class Bloco {
         this.condominio = condominio;
     }
 
-    // 2. Método inteligente para colocar um apartamento dentro deste bloco
+    // Colocar um apartamento dentro deste bloco
     public void adicionarUnidade(String numeroApto) {
         Unidade novaUnidade = new Unidade(numeroApto, this);
         this.unidades.add(novaUnidade);

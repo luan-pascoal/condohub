@@ -19,9 +19,9 @@ public class Condominio {
     private String nome;
     private String cnpj;
 
-    // 1. A MÁGICA DA LISTA: "Um" Condomínio tem "Muitos" Blocos
-    // mappedBy: Avisa que quem manda na relação é a variável 'condominio' lá na classe Bloco
-    // cascade: Avisa que se eu salvar o Condomínio, ele deve salvar os Blocos automaticamente!
+    // "Um" Condomínio tem "Muitos" Blocos
+    // mappedBy: Avisa que quem manda é a variável 'condominio' lá na classe Bloco
+    // cascade: Avisa que se eu salvar o Condomínio, ele deve salvar os Blocos automaticamente
     @OneToMany(mappedBy = "condominio", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Bloco> blocos = new ArrayList<>();
 
@@ -34,7 +34,7 @@ public class Condominio {
         this.cnpj = cnpj;
     }
 
-    // 2. Método inteligente para adicionar um bloco e já conectar o pai ao filho
+    // Adicionar um bloco e já conectar o pai ao filho
     public void adicionarBloco(String nomeDoBloco) {
         Bloco novoBloco = new Bloco(nomeDoBloco, this); // 'this' significa "Eu mesmo, este condomínio"
         this.blocos.add(novoBloco);

@@ -13,7 +13,7 @@ public class AreaComum {
     @Id
     private UUID id;
     private String nome; // Ex: "Churrasqueira A", "Salão de Festas"
-    private int capacidadeMaxima; // Regra de ouro para evitar superlotação!
+    private int capacidadeMaxima; // Evitar superlotação
 
     public AreaComum() {
     }
