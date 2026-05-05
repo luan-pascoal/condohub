@@ -1,0 +1,130 @@
+### Criar um Condomínio Dinâmico
+POST http://localhost:8080/api/condominios
+Content-Type: application/json
+
+{
+  "nome": "Condomínio Novo Azul",
+  "cnpj": "14.321.487/2026-09"
+}
+
+
+
+
+
+### Criar um Morador
+POST http://localhost:8080/api/moradores
+Content-Type: application/json
+
+{
+  "nome": "João da Silva",
+  "cpf": "123.456.789-00",
+  "email": "joao@email.com",
+  "unidadeId": "674d22ee-ab8b-47fa-9ec4-260e3654192c"
+}
+
+
+
+### Adicionar Veículo à Unidade
+POST http://localhost:8080/api/unidades/674d22ee-ab8b-47fa-9ec4-260e3654192c/veiculos
+Content-Type: application/json
+
+{
+  "placa": "ABC-1234",
+  "modelo": "Honda Civic",
+  "cor": "Prata"
+}
+
+
+### Adicionar Pet à Unidade
+POST http://localhost:8080/api/unidades/674d22ee-ab8b-47fa-9ec4-260e3654192c/pets
+Content-Type: application/json
+
+{
+  "nome": "Rex",
+  "especie": "Cachorro",
+  "raca": "Golden Retriever"
+}
+
+
+### Criar um Condomínio Dinâmico
+POST http://localhost:8080/api/visitantes
+Content-Type: application/json
+
+{
+  "nome": "Jorge Almeida",
+  "cpf": "123.456.789-10"
+}
+
+
+
+### Registrar Acesso na Portaria
+POST http://localhost:8080/api/acessos
+Content-Type: application/json
+
+{
+  "visitanteId": "3f8819fb-cc6d-4d9e-be01-7b13b8cf6222",
+  "unidadeId": "8154dcb3-67d6-4d83-965c-1b487ac61a65"
+}
+
+
+### Criar Área Comum
+POST http://localhost:8080/api/areas-comuns
+Content-Type: application/json
+
+{
+  "nome": "Churrasqueira A",
+  "capacidadeMaxima": 20
+}
+
+
+
+### Fazer Reserva
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "unidadeId": "COLE_O_ID_DA_UNIDADE_AQUI",
+  "areaComumId": "COLE_O_ID_DA_CHURRASQUEIRA_AQUI",
+  "dataReserva": "2024-12-25"
+}
+
+
+
+
+### Gerar Boleto
+POST http://localhost:8080/api/boletos
+Content-Type: application/json
+
+{
+  "unidadeId": "COLE_O_ID_DA_UNIDADE_AQUI",
+  "valor": 450.50,
+  "dataVencimento": "2024-06-10"
+}
+
+
+
+
+### Pagar Boleto
+PUT http://localhost:8080/api/boletos/COLE_O_ID_DO_BOLETO_AQUI/pagar
+
+
+
+### Registrar Usuário
+POST http://localhost:8080/api/auth/registrar
+Content-Type: application/json
+
+{
+  "login": "sindico@condohub.com",
+  "senha": "senha-super-segura"
+}
+
+
+
+### Fazer Login
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "login": "sindico@condohub.com",
+  "senha": "senha-super-segura"
+}
